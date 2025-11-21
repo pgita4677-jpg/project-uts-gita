@@ -27,10 +27,6 @@ export default function PasienList() {
 
     const result = await res.json();
 
-    console.log("RAW RESULT:", result);
-    console.log("ISI RESULTS:", result.results);
-    console.log("ISI DATA:", result.results?.data);
-
     if (result?.results?.data && Array.isArray(result.results.data)) {
       setPasien(result.results.data);
     } else {
@@ -43,9 +39,15 @@ export default function PasienList() {
   }, []);
 
   // =========================
-  // 🔹 POST / PUT SUBMIT
+  // 🔹 POST / PUT SUBMIT (WITH VALIDATION)
   // =========================
   const handleSubmit = async () => {
+    // VALIDASI INPUT
+    if (!name || !noRm || !dob || !phone || !address) {
+      alert("Semua Data Harus Diisi!!");
+      return; // Stop submit
+    }
+
     const newData = {
       name,
       no_rm: noRm,
@@ -80,11 +82,9 @@ export default function PasienList() {
   };
 
   // =========================
-  // 🔹 DELETE (FULLY FIXED)
+  // 🔹 DELETE
   // =========================
   const handleDelete = async (id: any) => {
-    console.log("Received ID:", id);
-
     if (!id) {
       alert("ID pasien tidak ditemukan!");
       return;
@@ -109,7 +109,7 @@ export default function PasienList() {
   const handleEdit = (item: any) => {
     setShowForm(true);
     setEditMode(true);
-    setEditId(item.id); // FIXED: ID BUKAN _id
+    setEditId(item.id);
 
     setName(item.name);
     setNoRm(item.no_rm);
@@ -166,7 +166,6 @@ export default function PasienList() {
             />
             <input
               type="date"
-              placeholder="Input Date Of Birth"
               value={dob}
               onChange={(e) => setDob(e.target.value)}
               className="border p-2 rounded"
@@ -222,7 +221,6 @@ export default function PasienList() {
                 <td className="p-3">{item.address}</td>
 
                 <td className="p-3 flex gap-3 justify-center">
-                  {/* EDIT */}
                   <button
                     onClick={() => handleEdit(item)}
                     className="text-yellow-600 hover:text-yellow-800"
@@ -230,9 +228,8 @@ export default function PasienList() {
                     ✏️
                   </button>
 
-                  {/* DELETE */}
                   <button
-                    onClick={() => handleDelete(item.id)} // FIXED: ID
+                    onClick={() => handleDelete(item.id)}
                     className="text-red-600 hover:text-red-800"
                   >
                     🗑️
